@@ -118,6 +118,7 @@ const state = {
   query: '',
   items: [],
   releases: [],
+  homeRows: [],
   selectedGenre: null,
   genres: { movie: [], tv: [] },
   watchlists: readJSON(WATCHLIST_STORAGE, {})
@@ -314,20 +315,17 @@ function renderCatalog() {
   elements.emptyState.hidden = true;
   if (state.filter === 'inicio') {
     const newArrivals = [...new Map([...freeYoutubeMovies, ...state.items.slice(0, 6)].map(item => [itemKey(item), item])).values()];
-    const catalogPool = [...new Map([...state.items, ...state.releases].map(item => [itemKey(item), item])).values()];
-    const byGenre = (...names) => catalogPool.filter(item => item.genres.some(genre => names.includes(genre))).slice(0, 12);
-    elements.rows.innerHTML = [
+    const baseRows = [
       rowMarkup('Em alta', state.items),
       rowMarkup('Lançamentos', state.releases.slice(0, 12)),
-      rowMarkup('Acabou de chegar no site', newArrivals),
-      rowMarkup('Animação', byGenre('Animação')),
-      rowMarkup('Ação e aventura', byGenre('Ação', 'Ação e Aventura', 'Aventura')),
-      rowMarkup('Comédia', byGenre('Comédia')),
-      rowMarkup('Ficção científica', byGenre('Ficção científica')),
-      rowMarkup('Terror', byGenre('Terror')),
+      rowMarkup('Acabou de chegar no site', newArrivals)
+    ];
+    const genreRows = state.homeRows.map(row => rowMarkup(row.title, row.items));
+    const catalogRows = [
       rowMarkup('Filmes', state.items.filter(item => item.mediaType === 'movie')),
       rowMarkup('Séries', state.items.filter(item => item.mediaType === 'tv'))
-    ].join('');
+    ];
+    elements.rows.innerHTML = [...baseRows, ...genreRows, ...catalogRows].join('');
   } else if (state.filter === 'genero' && state.selectedGenre) {
     elements.rows.innerHTML = rowMarkup(state.selectedGenre.name, state.items, `${state.items.length} títulos`);
   } else {
@@ -421,6 +419,31 @@ async function loadCatalog() {
       ...releasesMovies.results.map(raw => mapItem(raw, 'movie')),
       ...releasesTv.results.map(raw => mapItem(raw, 'tv'))
     ].filter(Boolean).sort((a, b) => (b.releaseDate || '').localeCompare(a.releaseDate || ''));
+    if (state.filter === 'inicio') {
+      const genreRows = [
+        { title: 'Animação', genreId: 16 },
+        { title: 'Ação e aventura', genreId: 28 },
+        { title: 'Comédia', genreId: 35 },
+        { title: 'Ficção científica', genreId: 878 },
+        { title: 'Terror', genreId: 27 },
+        { title: 'Documentário', genreId: 99 },
+        { title: 'Romance', genreId: 10749 },
+        { title: 'Mistério', genreId: 9648 },
+        { title: 'Família', genreId: 10751 },
+        { title: 'Crime', genreId: 80 }
+      ];
+      state.homeRows = await Promise.all(genreRows.map(async row => {
+        const data = await api('/discover/movie', {
+          with_genres: row.genreId,
+          sort_by: 'popularity.desc',
+          include_adult: 'false'
+        });
+        return {
+          title: row.title,
+          items: data.results.map(raw => mapItem(raw, 'movie')).filter(Boolean)
+        };
+      }));
+    }
     renderCatalog();
   } catch (error) {
     renderError(error.message);

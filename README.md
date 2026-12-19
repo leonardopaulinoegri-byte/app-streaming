@@ -5,7 +5,7 @@ App web open-source, gratuito e sem anúncios para descobrir filmes e séries co
 ## Funcionalidades
 
 - Catálogo de filmes e séries em alta
-- Sessões de lançamentos, novidades e gêneros na tela inicial
+- 15 sessões de catálogo na tela inicial, com lançamentos, gêneros e muito mais
 - Área separada de gêneros
 - Busca por título
 - Detalhes com sinopse, ano, avaliação e gêneros

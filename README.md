@@ -7,7 +7,7 @@ App web open-source, gratuito e sem anúncios para descobrir filmes e séries co
 - Catálogo de filmes e séries em alta
 - Busca por título
 - Detalhes com sinopse, ano, avaliação e gêneros
-- Perfis com fotos, listas personalizadas e criação de novos nomes
+- Perfis com fotos, listas personalizadas e criação, edição e exclusão de perfis
 - Visual escuro com detalhes em vermelho
 - Trailers oficiais no player
 - Links para localizar streaming legal no JustWatch

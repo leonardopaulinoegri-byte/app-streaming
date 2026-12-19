@@ -50,6 +50,10 @@ const elements = {
   profileForm: document.querySelector('#profile-form'),
   newProfileName: document.querySelector('#new-profile-name'),
   avatarChoices: document.querySelector('#avatar-choices'),
+  editProfileForm: document.querySelector('#edit-profile-form'),
+  editProfileId: document.querySelector('#edit-profile-id'),
+  editProfileName: document.querySelector('#edit-profile-name'),
+  editAvatarChoices: document.querySelector('#edit-avatar-choices'),
   settingsDialog: document.querySelector('#settings-dialog'),
   settingsForm: document.querySelector('#settings-form'),
   tmdbKey: document.querySelector('#tmdb-key'),
@@ -325,7 +329,7 @@ function renderProfiles() {
     const avatar = profile.avatar
       ? `<span class="avatar"><img src="${escapeHtml(profile.avatar)}" alt="" /></span>`
       : `<span class="avatar">${escapeHtml(profile.name[0])}</span>`;
-    return `<button class="profile-option ${profile.id === state.activeProfile ? 'active' : ''}" data-action="select-profile" data-profile="${escapeHtml(profile.id)}">${avatar}<span><strong>${escapeHtml(profile.name)}</strong><small>${count} título(s) na lista</small></span></button>`;
+    return `<div class="profile-item"><button class="profile-option ${profile.id === state.activeProfile ? 'active' : ''}" data-action="select-profile" data-profile="${escapeHtml(profile.id)}">${avatar}<span><strong>${escapeHtml(profile.name)}</strong><small>${count} título(s) na lista</small></span></button><div class="profile-item-actions"><button class="icon-button" data-action="edit-profile" data-profile="${escapeHtml(profile.id)}" aria-label="Editar ${escapeHtml(profile.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-.8 4.8L8 20 19 9l-4-4L4 16Zm9-9 4 4" /></svg></button><button class="icon-button" data-action="delete-profile" data-profile="${escapeHtml(profile.id)}" aria-label="Excluir ${escapeHtml(profile.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v5m4-5v5" /></svg></button></div></div>`;
   }).join('');
 }
 
@@ -333,6 +337,15 @@ function renderAvatarChoices() {
   elements.avatarChoices.innerHTML = availableAvatars.map((avatar, index) => `
     <label class="avatar-choice">
       <input type="radio" name="avatar" value="${escapeHtml(avatar)}" ${index === 0 ? 'checked' : ''} />
+      <img src="${escapeHtml(avatar)}" alt="Foto de perfil ${index + 1}" />
+    </label>
+  `).join('');
+}
+
+function renderEditAvatarChoices(selectedAvatar) {
+  elements.editAvatarChoices.innerHTML = availableAvatars.map((avatar, index) => `
+    <label class="avatar-choice">
+      <input type="radio" name="edit-avatar" value="${escapeHtml(avatar)}" ${avatar === selectedAvatar ? 'checked' : ''} />
       <img src="${escapeHtml(avatar)}" alt="Foto de perfil ${index + 1}" />
     </label>
   `).join('');
@@ -428,6 +441,38 @@ document.addEventListener('click', event => {
     updateProfileHeader();
     elements.profilesDialog.close();
     refreshCurrentView();
+  } else if (action === 'edit-profile') {
+    const profile = state.profiles.find(entry => entry.id === trigger.dataset.profile);
+    if (!profile) return;
+    elements.editProfileId.value = profile.id;
+    elements.editProfileName.value = profile.name;
+    renderEditAvatarChoices(profile.avatar);
+    elements.editProfileForm.hidden = false;
+    elements.editProfileForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } else if (action === 'cancel-edit') {
+    elements.editProfileForm.hidden = true;
+    elements.editProfileForm.reset();
+  } else if (action === 'delete-profile') {
+    const profile = state.profiles.find(entry => entry.id === trigger.dataset.profile);
+    if (!profile) return;
+    if (state.profiles.length <= 1) {
+      showToast('Mantenha pelo menos um perfil.');
+      return;
+    }
+    if (!confirm(`Excluir o perfil ${profile.name}? A lista desse perfil também será removida.`)) return;
+    state.profiles = state.profiles.filter(entry => entry.id !== profile.id);
+    delete state.watchlists[profile.id];
+    localStorage.setItem(PROFILE_LIST_STORAGE, JSON.stringify(state.profiles));
+    localStorage.setItem(WATCHLIST_STORAGE, JSON.stringify(state.watchlists));
+    if (state.activeProfile === profile.id) {
+      state.activeProfile = state.profiles[0].id;
+      localStorage.setItem(PROFILE_STORAGE, state.activeProfile);
+    }
+    elements.editProfileForm.hidden = true;
+    renderProfiles();
+    updateProfileHeader();
+    refreshCurrentView();
+    showToast('Perfil excluído.');
   } else if (action === 'details') {
     const item = findItem(trigger.dataset.key);
     if (item) openDetails(item);
@@ -460,6 +505,21 @@ elements.settingsForm.addEventListener('submit', event => {
   state.apiKey = key;
   elements.settingsDialog.close();
   loadCatalog();
+});
+
+elements.editProfileForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const profile = state.profiles.find(entry => entry.id === elements.editProfileId.value);
+  if (!profile) return;
+  const name = elements.editProfileName.value.trim();
+  const avatar = elements.editProfileForm.querySelector('input[name="edit-avatar"]:checked')?.value;
+  if (name) profile.name = name;
+  if (avatar) profile.avatar = avatar;
+  localStorage.setItem(PROFILE_LIST_STORAGE, JSON.stringify(state.profiles));
+  elements.editProfileForm.hidden = true;
+  renderProfiles();
+  updateProfileHeader();
+  showToast('Perfil atualizado.');
 });
 
 elements.profileForm.addEventListener('submit', event => {

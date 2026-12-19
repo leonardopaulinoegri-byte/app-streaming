@@ -12,6 +12,7 @@ App web open-source, gratuito e sem anúncios para descobrir filmes e séries co
 - Animação de entrada com o nome do site
 - Avatares clássico coloridos originais
 - Trailers oficiais no player
+- Filmes completos gratuitos e autorizados da Blender Foundation no YouTube
 - Links para localizar streaming legal no JustWatch
 - Layout responsivo
 
@@ -40,6 +41,8 @@ O TMDB fornece metadados e vídeos promocionais, não os títulos completos. O a
 ## Atribuições
 
 Dados e imagens fornecidos por [TMDB](https://www.themoviedb.org/). Este produto usa a API do TMDB, mas não é endossado ou certificado pelo TMDB.
+
+Vídeos gratuitos fornecidos pela [Blender Foundation](https://www.blender.org/) e publicados no YouTube.
 
 
 ## Licença

@@ -20,6 +20,57 @@ const availableAvatars = [
   'assets/profiles/classico-6.svg'
 ];
 
+const freeYoutubeMovies = [
+  {
+    id: 'free-big-buck-bunny',
+    mediaType: 'movie',
+    title: 'Big Buck Bunny',
+    year: '2008',
+    rating: '—',
+    overview: 'Animação open content da Blender Foundation, liberada para assistir gratuitamente.',
+    poster: 'https://i.ytimg.com/vi/aqz-KE-bpKQ/hqdefault.jpg',
+    backdrop: 'https://i.ytimg.com/vi/aqz-KE-bpKQ/maxresdefault.jpg',
+    genres: ['Animação', 'Open content'],
+    youtubeId: 'aqz-KE-bpKQ'
+  },
+  {
+    id: 'free-big-buck-bunny-original',
+    mediaType: 'movie',
+    title: 'Big Buck Bunny (original)',
+    year: '2008',
+    rating: '—',
+    overview: 'Versão original do curta open content da Blender Foundation.',
+    poster: 'https://i.ytimg.com/vi/YE7VzlLtp-4/hqdefault.jpg',
+    backdrop: 'https://i.ytimg.com/vi/YE7VzlLtp-4/maxresdefault.jpg',
+    genres: ['Animação', 'Open content'],
+    youtubeId: 'YE7VzlLtp-4'
+  },
+  {
+    id: 'free-sintel',
+    mediaType: 'movie',
+    title: 'Sintel',
+    year: '2010',
+    rating: '—',
+    overview: 'Filme open content da Blender Foundation, disponível integralmente no YouTube.',
+    poster: 'https://i.ytimg.com/vi/eRsGyueVLvQ/hqdefault.jpg',
+    backdrop: 'https://i.ytimg.com/vi/eRsGyueVLvQ/maxresdefault.jpg',
+    genres: ['Animação', 'Fantasia'],
+    youtubeId: 'eRsGyueVLvQ'
+  },
+  {
+    id: 'free-tears-of-steel',
+    mediaType: 'movie',
+    title: 'Tears of Steel',
+    year: '2012',
+    rating: '—',
+    overview: 'Filme open content da Blender Foundation em 4K, liberado para assistir gratuitamente.',
+    poster: 'https://i.ytimg.com/vi/OHOpb2fS-cM/hqdefault.jpg',
+    backdrop: 'https://i.ytimg.com/vi/OHOpb2fS-cM/maxresdefault.jpg',
+    genres: ['Ficção científica', 'Open content'],
+    youtubeId: 'OHOpb2fS-cM'
+  }
+];
+
 const state = {
   apiKey: localStorage.getItem(API_KEY_STORAGE) || '',
   activeProfile: localStorage.getItem(PROFILE_STORAGE) || 'ana',
@@ -39,6 +90,7 @@ const elements = {
   heroPlay: document.querySelector('#hero-play'),
   heroList: document.querySelector('#hero-list'),
   rows: document.querySelector('#rows'),
+  freeRow: document.querySelector('#free-row'),
   emptyState: document.querySelector('#empty-state'),
   search: document.querySelector('#search-input'),
   profileAvatar: document.querySelector('#profile-avatar'),
@@ -58,6 +110,7 @@ const elements = {
   settingsForm: document.querySelector('#settings-form'),
   tmdbKey: document.querySelector('#tmdb-key'),
   playerDialog: document.querySelector('#player-dialog'),
+  playerEyebrow: document.querySelector('#player-eyebrow'),
   playerTitle: document.querySelector('#player-title'),
   playerContent: document.querySelector('#player-content'),
   toast: document.querySelector('#toast')
@@ -83,6 +136,8 @@ function itemKey(item) {
 function findItem(key) {
   const inCatalog = state.items.find(item => itemKey(item) === key);
   if (inCatalog) return inCatalog;
+  const freeMovie = freeYoutubeMovies.find(item => itemKey(item) === key);
+  if (freeMovie) return freeMovie;
   for (const list of Object.values(state.watchlists)) {
     const saved = list && list[key];
     if (saved) return saved;
@@ -144,6 +199,7 @@ function mapDetails(raw, mediaType) {
 }
 
 function legalUrl(item) {
+  if (item.youtubeId) return `https://www.youtube.com/watch?v=${item.youtubeId}`;
   return `https://www.justwatch.com/br/busca?q=${encodeURIComponent(item.title)}`;
 }
 
@@ -163,12 +219,16 @@ function posterMarkup(item) {
 function cardMarkup(item) {
   const key = escapeHtml(itemKey(item));
   const saved = Boolean(state.watchlists[state.activeProfile]?.[itemKey(item)]);
-  return `<article class="card">${posterMarkup(item)}<div class="card-info"><h3 class="card-title">${escapeHtml(item.title)}</h3><p class="card-meta">${escapeHtml(item.year)} • ★ ${escapeHtml(item.rating)}</p><div class="card-actions"><button class="icon-button" data-action="play" data-key="${key}" aria-label="Assistir trailer de ${escapeHtml(item.title)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" /></svg></button><button class="icon-button ${saved ? 'active' : ''}" data-action="toggle-list" data-key="${key}" aria-label="${saved ? 'Remover da' : 'Adicionar à'} lista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${saved ? 'M5 12h14' : 'M12 5v14M5 12h14'}" /></svg></button></div></div></article>`;
+  return `<article class="card">${posterMarkup(item)}<div class="card-info"><h3 class="card-title">${escapeHtml(item.title)}</h3><p class="card-meta">${escapeHtml(item.year)} • ★ ${escapeHtml(item.rating)}</p><div class="card-actions"><button class="icon-button" data-action="play" data-key="${key}" aria-label="Assistir ${escapeHtml(item.title)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" /></svg></button><button class="icon-button ${saved ? 'active' : ''}" data-action="toggle-list" data-key="${key}" aria-label="${saved ? 'Remover da' : 'Adicionar à'} lista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${saved ? 'M5 12h14' : 'M12 5v14M5 12h14'}" /></svg></button></div></div></article>`;
 }
 
 function rowMarkup(title, items, subtitle = '') {
   if (!items.length) return '';
   return `<section class="row"><div class="row-header"><h2>${escapeHtml(title)}</h2>${subtitle ? `<p>${escapeHtml(subtitle)}</p>` : ''}</div><div class="row-track">${items.map(cardMarkup).join('')}</div></section>`;
+}
+
+function renderFreeRow() {
+  elements.freeRow.innerHTML = rowMarkup('Grátis no YouTube', freeYoutubeMovies, 'Blender Foundation');
 }
 
 function renderHero(item) {
@@ -284,13 +344,15 @@ function detailsMarkup(item) {
   const image = item.backdrop || item.poster;
   const style = image ? ` style="background-image: linear-gradient(0deg, var(--surface), transparent 75%), url('${escapeHtml(image)}')"` : '';
   const saved = Boolean(state.watchlists[state.activeProfile]?.[itemKey(item)]);
-  return `<div class="details-hero"${style}><h2>${escapeHtml(item.title)}</h2></div><div class="details-body"><div class="meta">${metaMarkup(item)}</div><p>${escapeHtml(item.overview)}</p><div class="tag-list">${item.genres.map(genre => `<span class="tag">${escapeHtml(genre)}</span>`).join('')}</div><div class="details-actions"><button class="button button-primary" data-action="play" data-key="${key}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" /></svg>Assistir trailer</button><a class="button button-secondary" href="${escapeHtml(legalUrl(item))}" target="_blank" rel="noopener noreferrer">Onde assistir legalmente</a><button class="button button-secondary" data-action="toggle-list" data-key="${key}">${saved ? 'Remover da lista' : 'Adicionar à lista'}</button></div></div>`;
+  const playLabel = item.youtubeId ? 'Assistir completo' : 'Assistir trailer';
+  const legalLabel = item.youtubeId ? 'Abrir no YouTube' : 'Onde assistir legalmente';
+  return `<div class="details-hero"${style}><h2>${escapeHtml(item.title)}</h2></div><div class="details-body"><div class="meta">${metaMarkup(item)}</div><p>${escapeHtml(item.overview)}</p><div class="tag-list">${item.genres.map(genre => `<span class="tag">${escapeHtml(genre)}</span>`).join('')}</div><div class="details-actions"><button class="button button-primary" data-action="play" data-key="${key}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" /></svg>${playLabel}</button><a class="button button-secondary" href="${escapeHtml(legalUrl(item))}" target="_blank" rel="noopener noreferrer">${legalLabel}</a><button class="button button-secondary" data-action="toggle-list" data-key="${key}">${saved ? 'Remover da lista' : 'Adicionar à lista'}</button></div></div>`;
 }
 
 async function openDetails(item) {
   elements.detailsContent.innerHTML = detailsMarkup(item);
   elements.detailsDialog.showModal();
-  if (!state.apiKey) return;
+  if (item.youtubeId || !state.apiKey) return;
   try {
     const raw = await api(`/${item.mediaType}/${item.id}`, { append_to_response: 'videos,credits' });
     const detailed = mapDetails(raw, item.mediaType);
@@ -304,6 +366,12 @@ async function openDetails(item) {
 
 async function openPlayer(item) {
   elements.playerTitle.textContent = item.title;
+  elements.playerEyebrow.textContent = item.youtubeId ? 'Filme completo gratuito' : 'Trailer oficial';
+  if (item.youtubeId) {
+    elements.playerContent.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${escapeHtml(item.youtubeId)}?autoplay=1&rel=0" title="${escapeHtml(item.title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+    elements.playerDialog.showModal();
+    return;
+  }
   elements.playerContent.innerHTML = '<div class="player-message">Buscando trailer oficial...</div>';
   elements.playerDialog.showModal();
   let trailer = item.trailer;
@@ -566,6 +634,7 @@ if (!state.profiles.some(profile => profile.id === state.activeProfile)) {
   localStorage.setItem(PROFILE_STORAGE, state.activeProfile);
 }
 localStorage.setItem(PROFILE_LIST_STORAGE, JSON.stringify(state.profiles));
+renderFreeRow();
 updateProfileHeader();
 setActiveNav();
 if (state.apiKey) loadCatalog();

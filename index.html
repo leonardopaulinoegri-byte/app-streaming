@@ -7,8 +7,8 @@
     <meta name="theme-color" content="#0b0d12" />
     <title>Cineora — filmes e séries sem anúncios</title>
     <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=7" />
-    <script src="app.js?v=7" defer></script>
+    <link rel="stylesheet" href="styles.css?v=8" />
+    <script src="app.js?v=8" defer></script>
   </head>
   <body>
     <div id="intro" class="intro" aria-hidden="true">
@@ -65,6 +65,7 @@
 
       <section class="catalog" aria-label="Catálogo">
         <div id="rows"></div>
+        <div id="free-row"></div>
         <div id="empty-state" class="empty-state" hidden>
           <h2>Nada por aqui ainda</h2>
           <p>Tente outra busca ou adicione títulos à sua lista.</p>
@@ -132,13 +133,13 @@
     <dialog id="player-dialog" class="dialog player-dialog">
       <div class="player-header">
         <div>
-          <p class="eyebrow">Trailer oficial</p>
+          <p id="player-eyebrow" class="eyebrow">Trailer oficial</p>
           <h2 id="player-title"></h2>
         </div>
         <button class="dialog-close static" data-action="close-player" aria-label="Fechar player">×</button>
       </div>
       <div id="player-content" class="video-wrap"></div>
-      <p class="player-note">Para assistir ao título completo, use o link legal nos detalhes.</p>
+      <p class="player-note">Vídeos autorizados publicados no YouTube.</p>
     </dialog>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>

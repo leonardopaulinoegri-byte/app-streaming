@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Cineora: catálogo open-source de filmes e séries com dados do TMDB, gratuito e sem anúncios." />
+    <meta name="theme-color" content="#0b0d12" />
+    <title>Cineora — filmes e séries sem anúncios</title>
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css?v=11" />
+    <script src="app.js?v=11" defer></script>
+  </head>
+  <body>
+    <div id="intro" class="intro" aria-hidden="true">
+      <div class="intro-logo"><span>C</span><span>i</span><span>n</span><span>e</span><span>o</span><span>r</span><span>a</span></div>
+      <div class="intro-line"></div>
+    </div>
+    <header class="topbar">
+      <a class="brand" href="#" data-action="home" aria-label="Cineora início">
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span>Cineora</span>
+      </a>
+      <nav class="main-nav" aria-label="Navegação principal">
+        <button class="nav-link active" data-action="filter" data-filter="inicio">Início</button>
+        <button class="nav-link" data-action="filter" data-filter="filmes">Filmes</button>
+        <button class="nav-link" data-action="filter" data-filter="series">Séries</button>
+        <button class="nav-link" data-action="filter" data-filter="generos">Gêneros</button>
+        <button class="nav-link" data-action="filter" data-filter="lista">Minha lista</button>
+      </nav>
+      <div class="topbar-actions">
+        <label class="search-box">
+          <span class="sr-only">Buscar no catálogo</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z" /></svg>
+          <input id="search-input" type="search" placeholder="Buscar títulos" autocomplete="off" />
+        </label>
+        <button class="icon-button" data-action="settings" aria-label="Configurar TMDB">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm7.4-2.1.1-1.4-.1-1.4 2-1.5-2-3.4-2.4 1a8 8 0 0 0-2.4-1.4L14.3 3h-4l-.4 2.7a8 8 0 0 0-2.4 1.4l-2.4-1-2 3.4 2 1.5-.1 1.4.1 1.4-2 1.5 2 3.4 2.4-1a8 8 0 0 0 2.4 1.4l.4 2.7h4l.4-2.7a8 8 0 0 0 2.4-1.4l2.4 1 2-3.4-2-1.5Z" /></svg>
+        </button>
+        <button class="profile-button" data-action="profiles" aria-label="Trocar perfil">
+          <span id="profile-avatar" class="avatar">A</span>
+          <span id="profile-name">Ana</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section id="hero" class="hero" aria-labelledby="hero-title">
+        <div class="hero-shade"></div>
+        <div class="hero-content">
+          <p class="eyebrow">Em alta</p>
+          <h1 id="hero-title"></h1>
+          <div id="hero-meta" class="meta"></div>
+          <p id="hero-description" class="hero-description"></p>
+          <div class="hero-actions">
+            <button id="hero-play" class="button button-primary" data-action="play">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" /></svg>
+              Assistir trailer
+            </button>
+            <button id="hero-list" class="button button-secondary" data-action="toggle-list">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+              <span>Minha lista</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="catalog" aria-label="Catálogo">
+        <div id="rows"></div>
+        <div id="free-row"></div>
+        <div id="empty-state" class="empty-state" hidden>
+          <h2>Nada por aqui ainda</h2>
+          <p>Tente outra busca ou adicione títulos à sua lista.</p>
+          <button class="button button-primary" data-action="home">Explorar catálogo</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div>
+        <span class="brand-mark small" aria-hidden="true">C</span>
+        <strong>Cineora</strong>
+      </div>
+      <p>Open-source e sem anúncios. Dados: TMDB.</p>
+    </footer>
+
+    <dialog id="details-dialog" class="dialog details-dialog">
+      <button class="dialog-close" data-action="close-details" aria-label="Fechar detalhes">×</button>
+      <div id="details-content"></div>
+    </dialog>
+
+    <dialog id="profiles-dialog" class="dialog profiles-dialog">
+      <button class="dialog-close" data-action="close-profiles" aria-label="Fechar perfis">×</button>
+      <p class="eyebrow">Cineora</p>
+      <h2>Quem está assistindo?</h2>
+      <div id="profiles-list" class="profiles-list"></div>
+      <form id="profile-form" class="profile-form">
+        <h3>Criar novo perfil</h3>
+        <label for="new-profile-name">Nome do perfil</label>
+        <input id="new-profile-name" name="new-profile-name" type="text" placeholder="Digite o nome" maxlength="30" required />
+        <p>Escolha um avatar clássico</p>
+        <div id="avatar-choices" class="avatar-choices"></div>
+        <button class="button button-primary" type="submit">Adicionar perfil</button>
+      </form>
+      <form id="edit-profile-form" class="profile-form" hidden>
+        <h3>Editar perfil</h3>
+        <input id="edit-profile-id" type="hidden" />
+        <label for="edit-profile-name">Nome do perfil</label>
+        <input id="edit-profile-name" type="text" maxlength="30" required />
+        <p>Troque o avatar</p>
+        <div id="edit-avatar-choices" class="avatar-choices"></div>
+        <div class="form-actions">
+          <button class="button button-primary" type="submit">Salvar alterações</button>
+          <button class="button button-secondary" type="button" data-action="cancel-edit">Cancelar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="settings-dialog" class="dialog settings-dialog">
+      <button class="dialog-close" data-action="close-settings" aria-label="Fechar configurações">×</button>
+      <p class="eyebrow">Integração</p>
+      <h2>Conectar TMDB</h2>
+      <p class="settings-description">Insira sua própria chave da API do TMDB para carregar filmes, séries, sinopses e trailers.</p>
+      <form id="settings-form">
+        <label for="tmdb-key">Chave da API TMDB</label>
+        <input id="tmdb-key" name="tmdb-key" type="password" placeholder="Cole sua chave da API" autocomplete="off" />
+        <div class="form-actions">
+          <button class="button button-primary" type="submit">Salvar e carregar</button>
+          <button class="button button-secondary" type="button" data-action="clear-key">Limpar</button>
+        </div>
+      </form>
+      <p class="settings-help">A chave fica somente no seu navegador. <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener noreferrer">Criar uma chave no TMDB</a>.</p>
+    </dialog>
+
+    <dialog id="player-dialog" class="dialog player-dialog">
+      <div class="player-header">
+        <div>
+          <p id="player-eyebrow" class="eyebrow">Trailer oficial</p>
+          <h2 id="player-title"></h2>
+        </div>
+        <button class="dialog-close static" data-action="close-player" aria-label="Fechar player">×</button>
+      </div>
+      <div id="player-content" class="video-wrap"></div>
+      <p class="player-note">Vídeos autorizados publicados no YouTube.</p>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

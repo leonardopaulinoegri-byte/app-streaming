@@ -1,0 +1,455 @@
+const API_BASE = 'https://api.themoviedb.org/3';
+const IMAGE_BASE = 'https://image.tmdb.org/t/p';
+const API_KEY_STORAGE = 'cineora-tmdb-key';
+const PROFILE_STORAGE = 'cineora-profile';
+const WATCHLIST_STORAGE = 'cineora-watchlists';
+
+const profiles = [
+  { id: 'ana', name: 'Ana' },
+  { id: 'beto', name: 'Beto' },
+  { id: 'visitante', name: 'Visitante' }
+];
+
+const state = {
+  apiKey: localStorage.getItem(API_KEY_STORAGE) || '',
+  activeProfile: localStorage.getItem(PROFILE_STORAGE) || 'ana',
+  filter: 'inicio',
+  query: '',
+  items: [],
+  genres: { movie: [], tv: [] },
+  watchlists: readJSON(WATCHLIST_STORAGE, {})
+};
+
+const elements = {
+  hero: document.querySelector('#hero'),
+  heroTitle: document.querySelector('#hero-title'),
+  heroMeta: document.querySelector('#hero-meta'),
+  heroDescription: document.querySelector('#hero-description'),
+  heroPlay: document.querySelector('#hero-play'),
+  heroList: document.querySelector('#hero-list'),
+  rows: document.querySelector('#rows'),
+  emptyState: document.querySelector('#empty-state'),
+  search: document.querySelector('#search-input'),
+  profileAvatar: document.querySelector('#profile-avatar'),
+  profileName: document.querySelector('#profile-name'),
+  detailsDialog: document.querySelector('#details-dialog'),
+  detailsContent: document.querySelector('#details-content'),
+  profilesDialog: document.querySelector('#profiles-dialog'),
+  profilesList: document.querySelector('#profiles-list'),
+  settingsDialog: document.querySelector('#settings-dialog'),
+  settingsForm: document.querySelector('#settings-form'),
+  tmdbKey: document.querySelector('#tmdb-key'),
+  playerDialog: document.querySelector('#player-dialog'),
+  playerTitle: document.querySelector('#player-title'),
+  playerContent: document.querySelector('#player-content'),
+  toast: document.querySelector('#toast')
+};
+
+function readJSON(key, fallback) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function escapeHtml(value = '') {
+  const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+  return String(value).replace(/[&<>"']/g, character => entities[character]);
+}
+
+function itemKey(item) {
+  return `${item.mediaType}-${item.id}`;
+}
+
+function findItem(key) {
+  const inCatalog = state.items.find(item => itemKey(item) === key);
+  if (inCatalog) return inCatalog;
+  for (const list of Object.values(state.watchlists)) {
+    const saved = list && list[key];
+    if (saved) return saved;
+  }
+  return null;
+}
+
+async function api(path, params = {}) {
+  if (!state.apiKey) throw new Error('Configure sua chave da API do TMDB.');
+  const url = new URL(`${API_BASE}${path}`);
+  url.searchParams.set('api_key', state.apiKey);
+  url.searchParams.set('language', 'pt-BR');
+  Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, value));
+  const response = await fetch(url);
+  if (!response.ok) {
+    if (response.status === 401) throw new Error('A chave do TMDB é inválida. Verifique a configuração.');
+    throw new Error(`O TMDB respondeu com erro ${response.status}.`);
+  }
+  return response.json();
+}
+
+function mapItem(raw, forcedType) {
+  const mediaType = forcedType || raw.media_type;
+  if (!['movie', 'tv'].includes(mediaType)) return null;
+  const date = raw.release_date || raw.first_air_date || '';
+  const genreIds = raw.genre_ids || [];
+  const genres = genreIds
+    .map(id => state.genres[mediaType]?.find(genre => genre.id === id)?.name)
+    .filter(Boolean);
+  return {
+    id: raw.id,
+    mediaType,
+    title: raw.title || raw.name || 'Sem título',
+    year: date ? date.slice(0, 4) : '—',
+    rating: Number(raw.vote_average || 0).toFixed(1),
+    overview: raw.overview || 'Sinopse não disponível em português.',
+    poster: raw.poster_path ? `${IMAGE_BASE}/w500${raw.poster_path}` : '',
+    backdrop: raw.backdrop_path ? `${IMAGE_BASE}/w1280${raw.backdrop_path}` : '',
+    genres,
+    trailer: ''
+  };
+}
+
+function pickTrailer(videos) {
+  const results = videos?.results || [];
+  const trailer = results.find(video => video.site === 'YouTube' && video.type === 'Trailer' && video.official)
+    || results.find(video => video.site === 'YouTube' && video.type === 'Trailer')
+    || results.find(video => video.site === 'YouTube' && video.type === 'Teaser');
+  return trailer?.key || '';
+}
+
+function mapDetails(raw, mediaType) {
+  const item = mapItem(raw, mediaType);
+  item.genres = (raw.genres || []).map(genre => genre.name);
+  const runtime = raw.runtime || raw.episode_run_time?.[0];
+  item.runtime = runtime ? `${runtime} min` : '';
+  item.trailer = pickTrailer(raw.videos);
+  return item;
+}
+
+function legalUrl(item) {
+  return `https://www.justwatch.com/br/search?q=${encodeURIComponent(item.title)}`;
+}
+
+function metaMarkup(item) {
+  return `<span class="rating">★ ${escapeHtml(item.rating)}</span><span>${escapeHtml(item.year)}</span><span>${item.mediaType === 'movie' ? 'Filme' : 'Série'}</span>${item.runtime ? `<span>${escapeHtml(item.runtime)}</span>` : ''}`;
+}
+
+function posterMarkup(item) {
+  const key = escapeHtml(itemKey(item));
+  const title = escapeHtml(item.title);
+  const image = item.poster
+    ? `<img src="${escapeHtml(item.poster)}" alt="Pôster de ${title}" loading="lazy" />`
+    : `<span class="poster-title">${title}</span>`;
+  return `<button class="poster" data-action="details" data-key="${key}" aria-label="Ver detalhes de ${title}">${image}<span class="poster-badge">${item.mediaType === 'movie' ? 'Filme' : 'Série'}</span></button>`;
+}
+
+function cardMarkup(item) {
+  const key = escapeHtml(itemKey(item));
+  const saved = Boolean(state.watchlists[state.activeProfile]?.[itemKey(item)]);
+  return `<article class="card">${posterMarkup(item)}<div class="card-info"><h3 class="card-title">${escapeHtml(item.title)}</h3><p class="card-meta">${escapeHtml(item.year)} • ★ ${escapeHtml(item.rating)}</p><div class="card-actions"><button class="icon-button" data-action="play" data-key="${key}" aria-label="Assistir trailer de ${escapeHtml(item.title)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" /></svg></button><button class="icon-button ${saved ? 'active' : ''}" data-action="toggle-list" data-key="${key}" aria-label="${saved ? 'Remover da' : 'Adicionar à'} lista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${saved ? 'M5 12h14' : 'M12 5v14M5 12h14'}" /></svg></button></div></div></article>`;
+}
+
+function rowMarkup(title, items, subtitle = '') {
+  if (!items.length) return '';
+  return `<section class="row"><div class="row-header"><h2>${escapeHtml(title)}</h2>${subtitle ? `<p>${escapeHtml(subtitle)}</p>` : ''}</div><div class="row-track">${items.map(cardMarkup).join('')}</div></section>`;
+}
+
+function renderHero(item) {
+  elements.hero.hidden = false;
+  const background = item.backdrop
+    ? `linear-gradient(90deg, rgba(11, 13, 18, 0.96), rgba(11, 13, 18, 0.2)), url("${item.backdrop}")`
+    : 'linear-gradient(135deg, #312e81, #0f766e)';
+  elements.hero.style.setProperty('--hero-bg', background);
+  elements.heroTitle.textContent = item.title;
+  elements.heroMeta.innerHTML = metaMarkup(item);
+  elements.heroDescription.textContent = item.overview;
+  elements.heroPlay.dataset.key = itemKey(item);
+  elements.heroList.dataset.key = itemKey(item);
+  const saved = Boolean(state.watchlists[state.activeProfile]?.[itemKey(item)]);
+  elements.heroList.querySelector('span').textContent = saved ? 'Na minha lista' : 'Minha lista';
+}
+
+function renderMessage(title, text, action = 'home', label = 'Explorar catálogo') {
+  elements.hero.hidden = true;
+  elements.emptyState.hidden = true;
+  elements.rows.innerHTML = `<div class="empty-state"><h2>${escapeHtml(title)}</h2><p>${escapeHtml(text)}</p><button class="button button-primary" data-action="${action}">${escapeHtml(label)}</button></div>`;
+}
+
+function renderSetup() {
+  renderMessage('Conecte o TMDB', 'Salve sua chave da API para carregar filmes, séries e trailers.', 'settings', 'Configurar TMDB');
+}
+
+function renderError(message) {
+  renderMessage('Não foi possível carregar o catálogo', message, 'retry', 'Tentar novamente');
+}
+
+function renderCatalog() {
+  if (!state.items.length) {
+    renderMessage('Nenhum título encontrado', 'Tente outra categoria ou busca.');
+    return;
+  }
+  const heroItem = state.items.find(item => item.backdrop && item.mediaType === 'movie')
+    || state.items.find(item => item.backdrop)
+    || state.items[0];
+  renderHero(heroItem);
+  elements.emptyState.hidden = true;
+  if (state.filter === 'inicio') {
+    elements.rows.innerHTML = [
+      rowMarkup('Em alta', state.items),
+      rowMarkup('Filmes', state.items.filter(item => item.mediaType === 'movie')),
+      rowMarkup('Séries', state.items.filter(item => item.mediaType === 'tv'))
+    ].join('');
+  } else {
+    const title = state.filter === 'filmes' ? 'Filmes em alta' : 'Séries em alta';
+    elements.rows.innerHTML = rowMarkup(title, state.items);
+  }
+}
+
+function renderResults(title, items) {
+  elements.hero.hidden = true;
+  if (!items.length) {
+    renderMessage('Nenhum resultado', 'Tente buscar outro filme ou série.');
+    return;
+  }
+  elements.emptyState.hidden = true;
+  elements.rows.innerHTML = rowMarkup(title, items, `${items.length} títulos`);
+}
+
+function renderList() {
+  const items = Object.values(state.watchlists[state.activeProfile] || {});
+  state.items = items;
+  if (!items.length) {
+    renderMessage('Sua lista está vazia', 'Adicione filmes e séries para assistirem depois.', 'home', 'Explorar catálogo');
+    return;
+  }
+  elements.hero.hidden = true;
+  elements.emptyState.hidden = true;
+  elements.rows.innerHTML = rowMarkup('Minha lista', items, `${items.length} títulos`);
+}
+
+async function loadCatalog() {
+  if (!state.apiKey) {
+    renderSetup();
+    return;
+  }
+  elements.hero.hidden = true;
+  elements.emptyState.hidden = true;
+  elements.rows.innerHTML = '<div class="empty-state"><p>Carregando catálogo do TMDB...</p></div>';
+  try {
+    if (state.query) {
+      const data = await api('/search/multi', { query: state.query, include_adult: 'false' });
+      state.items = data.results.map(raw => mapItem(raw)).filter(Boolean);
+      renderResults(`Resultados para “${state.query}”`, state.items);
+      return;
+    }
+    if (state.filter === 'lista') {
+      renderList();
+      return;
+    }
+    const [movies, series, movieGenres, tvGenres] = await Promise.all([
+      api('/trending/movie/week'),
+      api('/trending/tv/week'),
+      api('/genre/movie/list'),
+      api('/genre/tv/list')
+    ]);
+    state.genres = { movie: movieGenres.genres, tv: tvGenres.genres };
+    const movieItems = movies.results.map(raw => mapItem(raw, 'movie')).filter(Boolean);
+    const tvItems = series.results.map(raw => mapItem(raw, 'tv')).filter(Boolean);
+    state.items = state.filter === 'filmes' ? movieItems : state.filter === 'series' ? tvItems : [...movieItems, ...tvItems];
+    renderCatalog();
+  } catch (error) {
+    renderError(error.message);
+  }
+}
+
+function detailsMarkup(item) {
+  const key = escapeHtml(itemKey(item));
+  const image = item.backdrop || item.poster;
+  const style = image ? ` style="background-image: linear-gradient(0deg, var(--surface), transparent 75%), url('${escapeHtml(image)}')"` : '';
+  const saved = Boolean(state.watchlists[state.activeProfile]?.[itemKey(item)]);
+  return `<div class="details-hero"${style}><h2>${escapeHtml(item.title)}</h2></div><div class="details-body"><div class="meta">${metaMarkup(item)}</div><p>${escapeHtml(item.overview)}</p><div class="tag-list">${item.genres.map(genre => `<span class="tag">${escapeHtml(genre)}</span>`).join('')}</div><div class="details-actions"><button class="button button-primary" data-action="play" data-key="${key}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" /></svg>Assistir trailer</button><a class="button button-secondary" href="${escapeHtml(legalUrl(item))}" target="_blank" rel="noopener noreferrer">Onde assistir legalmente</a><button class="button button-secondary" data-action="toggle-list" data-key="${key}">${saved ? 'Remover da lista' : 'Adicionar à lista'}</button></div></div>`;
+}
+
+async function openDetails(item) {
+  elements.detailsContent.innerHTML = detailsMarkup(item);
+  elements.detailsDialog.showModal();
+  if (!state.apiKey) return;
+  try {
+    const raw = await api(`/${item.mediaType}/${item.id}`, { append_to_response: 'videos,credits' });
+    const detailed = mapDetails(raw, item.mediaType);
+    const index = state.items.findIndex(entry => itemKey(entry) === itemKey(item));
+    if (index >= 0) state.items[index] = detailed;
+    elements.detailsContent.innerHTML = detailsMarkup(detailed);
+  } catch (error) {
+    showToast(error.message);
+  }
+}
+
+async function openPlayer(item) {
+  elements.playerTitle.textContent = item.title;
+  elements.playerContent.innerHTML = '<div class="player-message">Buscando trailer oficial...</div>';
+  elements.playerDialog.showModal();
+  let trailer = item.trailer;
+  if (!trailer && state.apiKey) {
+    try {
+      const raw = await api(`/${item.mediaType}/${item.id}`, { append_to_response: 'videos' });
+      trailer = pickTrailer(raw.videos);
+    } catch (error) {
+      elements.playerContent.innerHTML = `<div class="player-message">${escapeHtml(error.message)}</div>`;
+      return;
+    }
+  }
+  if (trailer) {
+    elements.playerContent.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${escapeHtml(trailer)}?autoplay=1&rel=0" title="Trailer de ${escapeHtml(item.title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  } else {
+    elements.playerContent.innerHTML = `<div class="player-message"><p>Nenhum trailer oficial foi encontrado.</p><a class="button button-primary" href="${escapeHtml(legalUrl(item))}" target="_blank" rel="noopener noreferrer">Ver opções legais de streaming</a></div>`;
+  }
+}
+
+function renderProfiles() {
+  elements.profilesList.innerHTML = profiles.map(profile => {
+    const count = Object.keys(state.watchlists[profile.id] || {}).length;
+    return `<button class="profile-option ${profile.id === state.activeProfile ? 'active' : ''}" data-action="select-profile" data-profile="${profile.id}"><span class="avatar">${escapeHtml(profile.name[0])}</span><span><strong>${escapeHtml(profile.name)}</strong><small>${count} título(s) na lista</small></span></button>`;
+  }).join('');
+}
+
+function updateProfileHeader() {
+  const profile = profiles.find(entry => entry.id === state.activeProfile) || profiles[0];
+  elements.profileName.textContent = profile.name;
+  elements.profileAvatar.textContent = profile.name[0];
+}
+
+function setActiveNav() {
+  document.querySelectorAll('.nav-link').forEach(link => {
+    link.classList.toggle('active', !state.query && link.dataset.filter === state.filter);
+  });
+}
+
+function refreshCurrentView() {
+  if (state.query) renderResults(`Resultados para “${state.query}”`, state.items);
+  else if (state.filter === 'lista') renderList();
+  else renderCatalog();
+}
+
+function toggleList(item) {
+  const key = itemKey(item);
+  const list = state.watchlists[state.activeProfile] || {};
+  if (list[key]) {
+    delete list[key];
+    showToast(`${item.title} removido da lista.`);
+  } else {
+    list[key] = item;
+    showToast(`${item.title} adicionado à lista.`);
+  }
+  state.watchlists[state.activeProfile] = list;
+  localStorage.setItem(WATCHLIST_STORAGE, JSON.stringify(state.watchlists));
+  refreshCurrentView();
+}
+
+function showToast(message) {
+  elements.toast.textContent = message;
+  elements.toast.classList.add('visible');
+  clearTimeout(showToast.timeout);
+  showToast.timeout = setTimeout(() => elements.toast.classList.remove('visible'), 2800);
+}
+
+function debounce(callback, delay) {
+  let timeout;
+  return (...args) => {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => callback(...args), delay);
+  };
+}
+
+document.addEventListener('click', event => {
+  const trigger = event.target.closest('[data-action]');
+  if (!trigger) return;
+  const action = trigger.dataset.action;
+  if (action === 'home') {
+    event.preventDefault();
+    state.filter = 'inicio';
+    state.query = '';
+    elements.search.value = '';
+    setActiveNav();
+    loadCatalog();
+  } else if (action === 'filter') {
+    state.filter = trigger.dataset.filter;
+    state.query = '';
+    elements.search.value = '';
+    setActiveNav();
+    loadCatalog();
+  } else if (action === 'retry') {
+    loadCatalog();
+  } else if (action === 'settings') {
+    elements.tmdbKey.value = '';
+    elements.tmdbKey.placeholder = state.apiKey ? 'Chave salva no navegador' : 'Cole sua chave da API';
+    elements.settingsDialog.showModal();
+  } else if (action === 'clear-key') {
+    localStorage.removeItem(API_KEY_STORAGE);
+    state.apiKey = '';
+    elements.settingsDialog.close();
+    renderSetup();
+    showToast('Chave do TMDB removida.');
+  } else if (action === 'profiles') {
+    renderProfiles();
+    elements.profilesDialog.showModal();
+  } else if (action === 'select-profile') {
+    state.activeProfile = trigger.dataset.profile;
+    localStorage.setItem(PROFILE_STORAGE, state.activeProfile);
+    updateProfileHeader();
+    elements.profilesDialog.close();
+    refreshCurrentView();
+  } else if (action === 'details') {
+    const item = findItem(trigger.dataset.key);
+    if (item) openDetails(item);
+  } else if (action === 'play') {
+    const item = findItem(trigger.dataset.key);
+    if (item) openPlayer(item);
+  } else if (action === 'toggle-list') {
+    const item = findItem(trigger.dataset.key);
+    if (item) toggleList(item);
+  } else if (action === 'close-details') {
+    elements.detailsDialog.close();
+  } else if (action === 'close-profiles') {
+    elements.profilesDialog.close();
+  } else if (action === 'close-settings') {
+    elements.settingsDialog.close();
+  } else if (action === 'close-player') {
+    elements.playerDialog.close();
+    elements.playerContent.innerHTML = '';
+  }
+});
+
+elements.settingsForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const key = elements.tmdbKey.value.trim();
+  if (!key) {
+    showToast('Informe uma chave da API do TMDB.');
+    return;
+  }
+  localStorage.setItem(API_KEY_STORAGE, key);
+  state.apiKey = key;
+  elements.settingsDialog.close();
+  loadCatalog();
+});
+
+elements.search.addEventListener('input', debounce(event => {
+  const query = event.target.value.trim();
+  state.query = query.length >= 2 ? query : '';
+  if (query && query.length < 2) {
+    renderMessage('Digite mais caracteres', 'Digite pelo menos 2 letras para buscar.');
+    return;
+  }
+  setActiveNav();
+  loadCatalog();
+}, 450));
+
+document.querySelectorAll('dialog').forEach(dialog => {
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) dialog.close();
+  });
+});
+
+updateProfileHeader();
+setActiveNav();
+if (state.apiKey) loadCatalog();
+else renderSetup();

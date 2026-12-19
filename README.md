@@ -9,6 +9,8 @@ App web open-source, gratuito e sem anúncios para descobrir filmes e séries co
 - Detalhes com sinopse, ano, avaliação e gêneros
 - Perfis com fotos, listas personalizadas e criação, edição e exclusão de perfis
 - Visual escuro com detalhes em vermelho
+- Animação de entrada com o nome do site
+- Avatares clássico coloridos originais
 - Trailers oficiais no player
 - Links para localizar streaming legal no JustWatch
 - Layout responsivo
@@ -39,7 +41,6 @@ O TMDB fornece metadados e vídeos promocionais, não os títulos completos. O a
 
 Dados e imagens fornecidos por [TMDB](https://www.themoviedb.org/). Este produto usa a API do TMDB, mas não é endossado ou certificado pelo TMDB.
 
-Avatares de perfil criados especialmente para o projeto.
 
 ## Licença
 

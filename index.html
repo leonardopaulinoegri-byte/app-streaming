@@ -7,10 +7,13 @@
     <meta name="theme-color" content="#0b0d12" />
     <title>Cineora — filmes e séries sem anúncios</title>
     <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=5" />
-    <script src="app.js?v=5" defer></script>
+    <link rel="stylesheet" href="styles.css?v=6" />
+    <script src="app.js?v=6" defer></script>
   </head>
   <body>
+    <div id="intro" class="intro" aria-hidden="true">
+      <div class="intro-logo">Cineora</div>
+    </div>
     <header class="topbar">
       <a class="brand" href="#" data-action="home" aria-label="Cineora início">
         <span class="brand-mark" aria-hidden="true">C</span>
@@ -91,7 +94,7 @@
         <h3>Criar novo perfil</h3>
         <label for="new-profile-name">Nome do perfil</label>
         <input id="new-profile-name" name="new-profile-name" type="text" placeholder="Digite o nome" maxlength="30" required />
-        <p>Escolha uma foto</p>
+        <p>Escolha um avatar clássico</p>
         <div id="avatar-choices" class="avatar-choices"></div>
         <button class="button button-primary" type="submit">Adicionar perfil</button>
       </form>
@@ -100,7 +103,7 @@
         <input id="edit-profile-id" type="hidden" />
         <label for="edit-profile-name">Nome do perfil</label>
         <input id="edit-profile-name" type="text" maxlength="30" required />
-        <p>Troque a foto</p>
+        <p>Troque o avatar</p>
         <div id="edit-avatar-choices" class="avatar-choices"></div>
         <div class="form-actions">
           <button class="button button-primary" type="submit">Salvar alterações</button>

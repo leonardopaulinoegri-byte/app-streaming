@@ -62,6 +62,57 @@ svg {
   stroke-width: 1.8;
 }
 
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: #000;
+  animation: introFade 1.8s ease forwards;
+}
+
+.intro-logo {
+  color: var(--accent);
+  font-size: clamp(3rem, 12vw, 8rem);
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  opacity: 0;
+  transform: scale(0.82);
+  animation: introLogo 1.8s ease forwards;
+}
+
+@keyframes introLogo {
+  0% {
+    opacity: 0;
+    transform: scale(0.82);
+    letter-spacing: 0.18em;
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1);
+    letter-spacing: 0.02em;
+  }
+  75% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes introFade {
+  0%, 75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -182,7 +233,7 @@ svg {
   height: 2.2rem;
   place-items: center;
   overflow: hidden;
-  border-radius: 50%;
+  border-radius: 0.35rem;
   background: var(--accent);
   color: white;
   font-weight: 800;
@@ -724,7 +775,7 @@ svg {
   width: 3.5rem;
   height: 3.5rem;
   border: 2px solid transparent;
-  border-radius: 50%;
+  border-radius: 0.25rem;
   object-fit: cover;
   cursor: pointer;
 }
@@ -931,6 +982,10 @@ svg {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none !important;
+  }
+
   *,
   *::before,
   *::after {

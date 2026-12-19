@@ -552,6 +552,12 @@ document.querySelectorAll('dialog').forEach(dialog => {
   });
 });
 
+const intro = document.querySelector('#intro');
+if (intro) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) intro.remove();
+  else setTimeout(() => intro.remove(), 1900);
+}
+
 if (!Array.isArray(state.profiles) || state.profiles.length === 0) {
   state.profiles = defaultProfiles;
 }

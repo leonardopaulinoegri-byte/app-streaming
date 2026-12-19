@@ -11,8 +11,8 @@ App web open-source, gratuito e sem anúncios para descobrir filmes e séries co
 - Visual escuro com detalhes em vermelho
 - Animação de entrada com o nome do site
 - Avatares clássico coloridos originais
-- Trailers oficiais no player
-- Filmes completos gratuitos e autorizados da Blender Foundation no YouTube
+- Trailers oficiais no player do YouTube
+- Filmes completos gratuitos da Blender Foundation com player próprio, qualidade e legendas
 - Links para localizar streaming legal no JustWatch
 - Layout responsivo
 

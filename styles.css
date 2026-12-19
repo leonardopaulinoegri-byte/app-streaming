@@ -863,6 +863,68 @@ svg {
   border: 0;
 }
 
+.custom-player-wrap {
+  width: 100%;
+}
+
+.custom-player {
+  overflow: hidden;
+  border-radius: 0.25rem;
+  background: #000;
+}
+
+.custom-player video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+
+.custom-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: #181818;
+}
+
+.custom-controls button,
+.custom-controls select {
+  min-height: 2.2rem;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid #444;
+  border-radius: 0.25rem;
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.custom-controls button:hover,
+.custom-controls select:hover {
+  border-color: var(--accent);
+}
+
+.custom-time {
+  min-width: 2.8rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.custom-progress {
+  flex: 1;
+  min-width: 8rem;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.custom-volume {
+  width: 5rem;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
 .player-message {
   display: grid;
   min-height: 100%;

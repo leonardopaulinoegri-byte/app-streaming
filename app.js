@@ -31,7 +31,15 @@ const freeYoutubeMovies = [
     poster: 'https://i.ytimg.com/vi/aqz-KE-bpKQ/hqdefault.jpg',
     backdrop: 'https://i.ytimg.com/vi/aqz-KE-bpKQ/maxresdefault.jpg',
     genres: ['Animação', 'Open content'],
-    youtubeId: 'aqz-KE-bpKQ'
+    youtubeId: 'aqz-KE-bpKQ',
+    videoFiles: [
+      { label: '1080p', url: 'https://video.blender.org/object-storage/web_videos/6402b77c-b61f-4a06-96ca-c8420a2becf4-1080.mp4' },
+      { label: '720p', url: 'https://video.blender.org/object-storage/web_videos/6402b77c-b61f-4a06-96ca-c8420a2becf4-720.mp4' },
+      { label: '480p', url: 'https://video.blender.org/object-storage/web_videos/6402b77c-b61f-4a06-96ca-c8420a2becf4-480.mp4' },
+      { label: '360p', url: 'https://video.blender.org/object-storage/web_videos/6402b77c-b61f-4a06-96ca-c8420a2becf4-360.mp4' },
+      { label: '240p', url: 'https://video.blender.org/object-storage/web_videos/6402b77c-b61f-4a06-96ca-c8420a2becf4-240.mp4' }
+    ],
+    subtitles: []
   },
   {
     id: 'free-big-buck-bunny-original',
@@ -43,7 +51,14 @@ const freeYoutubeMovies = [
     poster: 'https://i.ytimg.com/vi/YE7VzlLtp-4/hqdefault.jpg',
     backdrop: 'https://i.ytimg.com/vi/YE7VzlLtp-4/maxresdefault.jpg',
     genres: ['Animação', 'Open content'],
-    youtubeId: 'YE7VzlLtp-4'
+    youtubeId: 'YE7VzlLtp-4',
+    videoFiles: [
+      { label: '720p', url: 'https://video.blender.org/object-storage/web_videos/bf1f3fb5-b119-4f9f-9930-8e20e892b898-720.mp4' },
+      { label: '480p', url: 'https://video.blender.org/object-storage/web_videos/bf1f3fb5-b119-4f9f-9930-8e20e892b898-480.mp4' },
+      { label: '360p', url: 'https://video.blender.org/object-storage/web_videos/bf1f3fb5-b119-4f9f-9930-8e20e892b898-360.mp4' },
+      { label: '240p', url: 'https://video.blender.org/object-storage/web_videos/bf1f3fb5-b119-4f9f-9930-8e20e892b898-240.mp4' }
+    ],
+    subtitles: []
   },
   {
     id: 'free-sintel',
@@ -55,7 +70,19 @@ const freeYoutubeMovies = [
     poster: 'https://i.ytimg.com/vi/eRsGyueVLvQ/hqdefault.jpg',
     backdrop: 'https://i.ytimg.com/vi/eRsGyueVLvQ/maxresdefault.jpg',
     genres: ['Animação', 'Fantasia'],
-    youtubeId: 'eRsGyueVLvQ'
+    youtubeId: 'eRsGyueVLvQ',
+    videoFiles: [
+      { label: '1080p', url: 'https://video.blender.org/object-storage/web_videos/0eb052d0-fd51-43e6-aa33-ecdbf77a5d40-818.mp4' },
+      { label: '720p', url: 'https://video.blender.org/object-storage/web_videos/0eb052d0-fd51-43e6-aa33-ecdbf77a5d40-720.mp4' },
+      { label: '480p', url: 'https://video.blender.org/object-storage/web_videos/0eb052d0-fd51-43e6-aa33-ecdbf77a5d40-480.mp4' },
+      { label: '360p', url: 'https://video.blender.org/object-storage/web_videos/0eb052d0-fd51-43e6-aa33-ecdbf77a5d40-360.mp4' },
+      { label: '240p', url: 'https://video.blender.org/object-storage/web_videos/0eb052d0-fd51-43e6-aa33-ecdbf77a5d40-240.mp4' }
+    ],
+    subtitles: [
+      { label: 'Português', src: 'https://durian.blender.org/wp-content/content/subtitles/sintel_pt.srt', srclang: 'pt', default: true },
+      { label: 'English', src: 'https://durian.blender.org/wp-content/content/subtitles/sintel_en.srt', srclang: 'en' },
+      { label: 'Español', src: 'https://durian.blender.org/wp-content/content/subtitles/sintel_es.srt', srclang: 'es' }
+    ]
   },
   {
     id: 'free-tears-of-steel',
@@ -67,7 +94,19 @@ const freeYoutubeMovies = [
     poster: 'https://i.ytimg.com/vi/OHOpb2fS-cM/hqdefault.jpg',
     backdrop: 'https://i.ytimg.com/vi/OHOpb2fS-cM/maxresdefault.jpg',
     genres: ['Ficção científica', 'Open content'],
-    youtubeId: 'OHOpb2fS-cM'
+    youtubeId: 'OHOpb2fS-cM',
+    videoFiles: [
+      { label: '1080p', url: 'https://video.blender.org/object-storage/web_videos/8533ea43-4271-4a57-9694-e9d0b35e1aa1-800.mp4' },
+      { label: '720p', url: 'https://video.blender.org/object-storage/web_videos/8533ea43-4271-4a57-9694-e9d0b35e1aa1-720.mp4' },
+      { label: '480p', url: 'https://video.blender.org/object-storage/web_videos/8533ea43-4271-4a57-9694-e9d0b35e1aa1-480.mp4' },
+      { label: '360p', url: 'https://video.blender.org/object-storage/web_videos/8533ea43-4271-4a57-9694-e9d0b35e1aa1-360.mp4' },
+      { label: '240p', url: 'https://video.blender.org/object-storage/web_videos/8533ea43-4271-4a57-9694-e9d0b35e1aa1-240.mp4' }
+    ],
+    subtitles: [
+      { label: 'Português (BR)', src: 'https://download.blender.org/demo/movies/ToS/subtitles/TOS-PT-BR.srt', srclang: 'pt-BR', default: true },
+      { label: 'English', src: 'https://download.blender.org/demo/movies/ToS/subtitles/TOS-en.srt', srclang: 'en' },
+      { label: 'Español', src: 'https://download.blender.org/demo/movies/ToS/subtitles/TOS-es.srt', srclang: 'es' }
+    ]
   }
 ];
 
@@ -364,14 +403,125 @@ async function openDetails(item) {
   }
 }
 
-async function openPlayer(item) {
+function formatTime(seconds) {
+  if (!Number.isFinite(seconds)) return '0:00';
+  const minutes = Math.floor(seconds / 60);
+  const remaining = Math.floor(seconds % 60).toString().padStart(2, '0');
+  return `${minutes}:${remaining}`;
+}
+
+function customPlayerMarkup(item) {
+  const firstFile = item.videoFiles[0];
+  const tracks = item.subtitles.map(subtitle => `<track kind="subtitles" src="${escapeHtml(subtitle.src)}" srclang="${escapeHtml(subtitle.srclang)}" label="${escapeHtml(subtitle.label)}" ${subtitle.default ? 'default' : ''} />`).join('');
+  const qualityOptions = item.videoFiles.map((file, index) => `<option value="${escapeHtml(file.url)}" ${index === 0 ? 'selected' : ''}>${escapeHtml(file.label)}</option>`).join('');
+  const subtitleOptions = [`<option value="">Sem legendas</option>`, ...item.subtitles.map((subtitle, index) => `<option value="${index}" ${subtitle.default ? 'selected' : ''}>${escapeHtml(subtitle.label)}</option>`)].join('');
+  return `<div class="custom-player"><video playsinline preload="metadata" src="${escapeHtml(firstFile.url)}">${tracks}</video><div class="custom-controls"><button type="button" data-custom="play" aria-label="Reproduzir ou pausar">▶</button><button type="button" data-custom="rewind" aria-label="Voltar 10 segundos">-10s</button><button type="button" data-custom="forward" aria-label="Adiantar 10 segundos">+10s</button><span class="custom-time" data-custom="current">0:00</span><input class="custom-progress" data-custom="progress" type="range" min="0" max="100" value="0" step="0.1" aria-label="Progresso" /><span class="custom-time" data-custom="duration">0:00</span><select data-custom="quality" aria-label="Qualidade">${qualityOptions}</select><select data-custom="subtitles" aria-label="Legendas">${subtitleOptions}</select><select data-custom="speed" aria-label="Velocidade"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="1.5">1.5x</option><option value="2">2x</option></select><button type="button" data-custom="mute" aria-label="Ativar ou desativar som">Som</button><input class="custom-volume" data-custom="volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume" /><button type="button" data-custom="fullscreen" aria-label="Tela cheia">⛶</button></div></div>`;
+}
+
+function openCustomPlayer(item) {
+  elements.playerContent.className = 'custom-player-wrap';
   elements.playerTitle.textContent = item.title;
-  elements.playerEyebrow.textContent = item.youtubeId ? 'Filme completo gratuito' : 'Trailer oficial';
-  if (item.youtubeId) {
-    elements.playerContent.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${escapeHtml(item.youtubeId)}?autoplay=1&rel=0" title="${escapeHtml(item.title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
-    elements.playerDialog.showModal();
+  elements.playerEyebrow.textContent = 'Filme completo gratuito';
+  elements.playerContent.innerHTML = customPlayerMarkup(item);
+  elements.playerDialog.showModal();
+
+  const container = elements.playerContent.querySelector('.custom-player');
+  const video = container.querySelector('video');
+  const progress = container.querySelector('[data-custom="progress"]');
+  const current = container.querySelector('[data-custom="current"]');
+  const duration = container.querySelector('[data-custom="duration"]');
+  const playButton = container.querySelector('[data-custom="play"]');
+  const quality = container.querySelector('[data-custom="quality"]');
+  const subtitles = container.querySelector('[data-custom="subtitles"]');
+  const speed = container.querySelector('[data-custom="speed"]');
+  const muteButton = container.querySelector('[data-custom="mute"]');
+  const volume = container.querySelector('[data-custom="volume"]');
+
+  const updatePlayButton = () => {
+    playButton.textContent = video.paused ? '▶' : '⏸';
+  };
+
+  playButton.addEventListener('click', () => {
+    if (video.paused) video.play().catch(() => {});
+    else video.pause();
+  });
+
+  container.querySelector('[data-custom="rewind"]').addEventListener('click', () => {
+    video.currentTime = Math.max(0, video.currentTime - 10);
+  });
+
+  container.querySelector('[data-custom="forward"]').addEventListener('click', () => {
+    video.currentTime = Math.min(video.duration || Infinity, video.currentTime + 10);
+  });
+
+  video.addEventListener('play', updatePlayButton);
+  video.addEventListener('pause', updatePlayButton);
+  video.addEventListener('ended', updatePlayButton);
+  video.addEventListener('loadedmetadata', () => {
+    duration.textContent = formatTime(video.duration);
+  });
+  video.addEventListener('timeupdate', () => {
+    current.textContent = formatTime(video.currentTime);
+    if (video.duration) progress.value = (video.currentTime / video.duration) * 100;
+  });
+
+  progress.addEventListener('input', () => {
+    if (video.duration) video.currentTime = (Number(progress.value) / 100) * video.duration;
+  });
+
+  quality.addEventListener('change', () => {
+    const time = video.currentTime;
+    const wasPlaying = !video.paused;
+    video.src = quality.value;
+    video.load();
+    video.addEventListener('loadedmetadata', () => {
+      video.currentTime = time;
+      if (wasPlaying) video.play().catch(() => {});
+    }, { once: true });
+  });
+
+  subtitles.addEventListener('change', () => {
+    const selected = subtitles.value === '' ? -1 : Number(subtitles.value);
+    video.querySelectorAll('track').forEach((track, index) => {
+      track.mode = index === selected ? 'showing' : 'disabled';
+    });
+  });
+
+  speed.addEventListener('change', () => {
+    video.playbackRate = Number(speed.value);
+  });
+
+  muteButton.addEventListener('click', () => {
+    video.muted = !video.muted;
+    if (!video.muted && video.volume === 0) {
+      video.volume = 1;
+      volume.value = 1;
+    }
+    muteButton.textContent = video.muted ? 'Mudo' : 'Som';
+  });
+
+  volume.addEventListener('input', () => {
+    video.volume = Number(volume.value);
+    video.muted = video.volume === 0;
+    muteButton.textContent = video.muted ? 'Mudo' : 'Som';
+  });
+
+  container.querySelector('[data-custom="fullscreen"]').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else container.requestFullscreen();
+  });
+
+  video.play().catch(() => {});
+}
+
+async function openPlayer(item) {
+  if (item.videoFiles) {
+    openCustomPlayer(item);
     return;
   }
+  elements.playerContent.className = 'video-wrap';
+  elements.playerTitle.textContent = item.title;
+  elements.playerEyebrow.textContent = 'Trailer oficial';
   elements.playerContent.innerHTML = '<div class="player-message">Buscando trailer oficial...</div>';
   elements.playerDialog.showModal();
   let trailer = item.trailer;

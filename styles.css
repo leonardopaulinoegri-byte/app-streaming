@@ -531,6 +531,32 @@ svg {
   height: 1rem;
 }
 
+.genre-section {
+  margin-top: 2rem;
+}
+
+.genre-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.75rem;
+}
+
+.genre-card {
+  padding: 1rem;
+  border: 1px solid #444;
+  border-radius: 0.25rem;
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.genre-card:hover {
+  border-color: var(--accent);
+  background: rgba(229, 9, 20, 0.12);
+}
+
 .empty-state {
   padding: 5rem 1rem;
   text-align: center;

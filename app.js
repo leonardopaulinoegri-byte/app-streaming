@@ -117,6 +117,8 @@ const state = {
   filter: 'inicio',
   query: '',
   items: [],
+  releases: [],
+  selectedGenre: null,
   genres: { movie: [], tv: [] },
   watchlists: readJSON(WATCHLIST_STORAGE, {})
 };
@@ -211,6 +213,7 @@ function mapItem(raw, forcedType) {
     mediaType,
     title: raw.title || raw.name || 'Sem título',
     year: date ? date.slice(0, 4) : '—',
+    releaseDate: date,
     rating: Number(raw.vote_average || 0).toFixed(1),
     overview: raw.overview || 'Sinopse não disponível em português.',
     poster: raw.poster_path ? `${IMAGE_BASE}/w500${raw.poster_path}` : '',
@@ -310,15 +313,34 @@ function renderCatalog() {
   renderHero(heroItem);
   elements.emptyState.hidden = true;
   if (state.filter === 'inicio') {
+    const newArrivals = [...new Map([...freeYoutubeMovies, ...state.items.slice(0, 6)].map(item => [itemKey(item), item])).values()];
+    const catalogPool = [...new Map([...state.items, ...state.releases].map(item => [itemKey(item), item])).values()];
+    const byGenre = (...names) => catalogPool.filter(item => item.genres.some(genre => names.includes(genre))).slice(0, 12);
     elements.rows.innerHTML = [
       rowMarkup('Em alta', state.items),
+      rowMarkup('Lançamentos', state.releases.slice(0, 12)),
+      rowMarkup('Acabou de chegar no site', newArrivals),
+      rowMarkup('Animação', byGenre('Animação')),
+      rowMarkup('Ação e aventura', byGenre('Ação', 'Ação e Aventura', 'Aventura')),
+      rowMarkup('Comédia', byGenre('Comédia')),
+      rowMarkup('Ficção científica', byGenre('Ficção científica')),
+      rowMarkup('Terror', byGenre('Terror')),
       rowMarkup('Filmes', state.items.filter(item => item.mediaType === 'movie')),
       rowMarkup('Séries', state.items.filter(item => item.mediaType === 'tv'))
     ].join('');
+  } else if (state.filter === 'genero' && state.selectedGenre) {
+    elements.rows.innerHTML = rowMarkup(state.selectedGenre.name, state.items, `${state.items.length} títulos`);
   } else {
     const title = state.filter === 'filmes' ? 'Filmes em alta' : 'Séries em alta';
     elements.rows.innerHTML = rowMarkup(title, state.items);
   }
+}
+
+function renderGenres() {
+  elements.hero.hidden = true;
+  elements.emptyState.hidden = true;
+  const section = (title, genres, mediaType) => `<section class="row genre-section"><div class="row-header"><h2>${escapeHtml(title)}</h2></div><div class="genre-grid">${genres.map(genre => `<button class="genre-card" data-action="select-genre" data-genre-id="${genre.id}" data-genre-name="${escapeHtml(genre.name)}" data-media-type="${mediaType}">${escapeHtml(genre.name)}</button>`).join('')}</div></section>`;
+  elements.rows.innerHTML = section('Gêneros de filmes', state.genres.movie, 'movie') + section('Gêneros de séries', state.genres.tv, 'tv');
 }
 
 function renderResults(title, items) {
@@ -362,9 +384,32 @@ async function loadCatalog() {
       renderList();
       return;
     }
-    const [movies, series, movieGenres, tvGenres] = await Promise.all([
+    if (state.filter === 'generos') {
+      if (!state.genres.movie.length || !state.genres.tv.length) {
+        const [movieGenres, tvGenres] = await Promise.all([
+          api('/genre/movie/list'),
+          api('/genre/tv/list')
+        ]);
+        state.genres = { movie: movieGenres.genres, tv: tvGenres.genres };
+      }
+      renderGenres();
+      return;
+    }
+    if (state.filter === 'genero' && state.selectedGenre) {
+      const data = await api(`/discover/${state.selectedGenre.mediaType}`, {
+        with_genres: state.selectedGenre.id,
+        sort_by: 'popularity.desc',
+        include_adult: 'false'
+      });
+      state.items = data.results.map(raw => mapItem(raw, state.selectedGenre.mediaType)).filter(Boolean);
+      renderCatalog();
+      return;
+    }
+    const [movies, series, releasesMovies, releasesTv, movieGenres, tvGenres] = await Promise.all([
       api('/trending/movie/week'),
       api('/trending/tv/week'),
+      api('/discover/movie', { sort_by: 'primary_release_date.desc', include_adult: 'false' }),
+      api('/discover/tv', { sort_by: 'first_air_date.desc', include_adult: 'false' }),
       api('/genre/movie/list'),
       api('/genre/tv/list')
     ]);
@@ -372,6 +417,10 @@ async function loadCatalog() {
     const movieItems = movies.results.map(raw => mapItem(raw, 'movie')).filter(Boolean);
     const tvItems = series.results.map(raw => mapItem(raw, 'tv')).filter(Boolean);
     state.items = state.filter === 'filmes' ? movieItems : state.filter === 'series' ? tvItems : [...movieItems, ...tvItems];
+    state.releases = [
+      ...releasesMovies.results.map(raw => mapItem(raw, 'movie')),
+      ...releasesTv.results.map(raw => mapItem(raw, 'tv'))
+    ].filter(Boolean).sort((a, b) => (b.releaseDate || '').localeCompare(a.releaseDate || ''));
     renderCatalog();
   } catch (error) {
     renderError(error.message);
@@ -579,8 +628,9 @@ function updateProfileHeader() {
 }
 
 function setActiveNav() {
+  const activeFilter = state.filter === 'genero' ? 'generos' : state.filter;
   document.querySelectorAll('.nav-link').forEach(link => {
-    link.classList.toggle('active', !state.query && link.dataset.filter === state.filter);
+    link.classList.toggle('active', !state.query && link.dataset.filter === activeFilter);
   });
 }
 
@@ -627,12 +677,14 @@ document.addEventListener('click', event => {
   if (action === 'home') {
     event.preventDefault();
     state.filter = 'inicio';
+    state.selectedGenre = null;
     state.query = '';
     elements.search.value = '';
     setActiveNav();
     loadCatalog();
   } else if (action === 'filter') {
     state.filter = trigger.dataset.filter;
+    state.selectedGenre = null;
     state.query = '';
     elements.search.value = '';
     setActiveNav();
@@ -691,6 +743,17 @@ document.addEventListener('click', event => {
     updateProfileHeader();
     refreshCurrentView();
     showToast('Perfil excluído.');
+  } else if (action === 'select-genre') {
+    state.selectedGenre = {
+      id: trigger.dataset.genreId,
+      name: trigger.dataset.genreName,
+      mediaType: trigger.dataset.mediaType
+    };
+    state.filter = 'genero';
+    state.query = '';
+    elements.search.value = '';
+    setActiveNav();
+    loadCatalog();
   } else if (action === 'details') {
     const item = findItem(trigger.dataset.key);
     if (item) openDetails(item);

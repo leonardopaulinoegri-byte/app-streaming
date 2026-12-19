@@ -39,7 +39,7 @@ O TMDB fornece metadados e vídeos promocionais, não os títulos completos. O a
 
 Dados e imagens fornecidos por [TMDB](https://www.themoviedb.org/). Este produto usa a API do TMDB, mas não é endossado ou certificado pelo TMDB.
 
-Fotos de perfil fornecidas por [Random User Generator](https://randomuser.me/).
+Avatares de perfil criados especialmente para o projeto.
 
 ## Licença
 

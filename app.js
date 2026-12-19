@@ -6,18 +6,18 @@ const PROFILE_LIST_STORAGE = 'cineora-profiles';
 const WATCHLIST_STORAGE = 'cineora-watchlists';
 
 const defaultProfiles = [
-  { id: 'ana', name: 'Perfil 1', avatar: 'assets/profiles/perfil-1.jpg' },
-  { id: 'beto', name: 'Perfil 2', avatar: 'assets/profiles/perfil-2.jpg' },
-  { id: 'visitante', name: 'Perfil 3', avatar: 'assets/profiles/perfil-3.jpg' }
+  { id: 'ana', name: 'Perfil 1', avatar: 'assets/profiles/perfil-1.svg' },
+  { id: 'beto', name: 'Perfil 2', avatar: 'assets/profiles/perfil-2.svg' },
+  { id: 'visitante', name: 'Perfil 3', avatar: 'assets/profiles/perfil-3.svg' }
 ];
 
 const availableAvatars = [
-  'assets/profiles/perfil-1.jpg',
-  'assets/profiles/perfil-2.jpg',
-  'assets/profiles/perfil-3.jpg',
-  'assets/profiles/perfil-4.jpg',
-  'assets/profiles/perfil-5.jpg',
-  'assets/profiles/perfil-6.jpg'
+  'assets/profiles/perfil-1.svg',
+  'assets/profiles/perfil-2.svg',
+  'assets/profiles/perfil-3.svg',
+  'assets/profiles/perfil-4.svg',
+  'assets/profiles/perfil-5.svg',
+  'assets/profiles/perfil-6.svg'
 ];
 
 const state = {

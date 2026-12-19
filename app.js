@@ -126,7 +126,7 @@ function mapDetails(raw, mediaType) {
 }
 
 function legalUrl(item) {
-  return `https://www.justwatch.com/br/search?q=${encodeURIComponent(item.title)}`;
+  return `https://www.justwatch.com/br/busca?q=${encodeURIComponent(item.title)}`;
 }
 
 function metaMarkup(item) {

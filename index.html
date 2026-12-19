@@ -7,8 +7,8 @@
     <meta name="theme-color" content="#0b0d12" />
     <title>Cineora — filmes e séries sem anúncios</title>
     <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css" />
-    <script src="app.js?v=2" defer></script>
+    <link rel="stylesheet" href="styles.css?v=3" />
+    <script src="app.js?v=3" defer></script>
   </head>
   <body>
     <header class="topbar">
@@ -42,7 +42,7 @@
       <section id="hero" class="hero" aria-labelledby="hero-title">
         <div class="hero-shade"></div>
         <div class="hero-content">
-          <p class="eyebrow">Destaque da semana</p>
+          <p class="eyebrow">Em alta</p>
           <h1 id="hero-title"></h1>
           <div id="hero-meta" class="meta"></div>
           <p id="hero-description" class="hero-description"></p>
@@ -74,7 +74,7 @@
         <span class="brand-mark small" aria-hidden="true">C</span>
         <strong>Cineora</strong>
       </div>
-      <p>Open-source e sem anúncios. Dados e imagens por TMDB. Este produto usa a API do TMDB, mas não é endossado ou certificado pelo TMDB.</p>
+      <p>Open-source e sem anúncios. Dados: TMDB.</p>
     </footer>
 
     <dialog id="details-dialog" class="dialog details-dialog">
@@ -87,6 +87,14 @@
       <p class="eyebrow">Cineora</p>
       <h2>Quem está assistindo?</h2>
       <div id="profiles-list" class="profiles-list"></div>
+      <form id="profile-form" class="profile-form">
+        <h3>Criar novo perfil</h3>
+        <label for="new-profile-name">Nome do perfil</label>
+        <input id="new-profile-name" name="new-profile-name" type="text" placeholder="Digite o nome" maxlength="30" required />
+        <p>Escolha uma foto</p>
+        <div id="avatar-choices" class="avatar-choices"></div>
+        <button class="button button-primary" type="submit">Adicionar perfil</button>
+      </form>
     </dialog>
 
     <dialog id="settings-dialog" class="dialog settings-dialog">

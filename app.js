@@ -2,17 +2,28 @@ const API_BASE = 'https://api.themoviedb.org/3';
 const IMAGE_BASE = 'https://image.tmdb.org/t/p';
 const API_KEY_STORAGE = 'cineora-tmdb-key';
 const PROFILE_STORAGE = 'cineora-profile';
+const PROFILE_LIST_STORAGE = 'cineora-profiles';
 const WATCHLIST_STORAGE = 'cineora-watchlists';
 
-const profiles = [
-  { id: 'ana', name: 'Ana' },
-  { id: 'beto', name: 'Beto' },
-  { id: 'visitante', name: 'Visitante' }
+const defaultProfiles = [
+  { id: 'ana', name: 'Perfil 1', avatar: 'assets/profiles/perfil-1.jpg' },
+  { id: 'beto', name: 'Perfil 2', avatar: 'assets/profiles/perfil-2.jpg' },
+  { id: 'visitante', name: 'Perfil 3', avatar: 'assets/profiles/perfil-3.jpg' }
+];
+
+const availableAvatars = [
+  'assets/profiles/perfil-1.jpg',
+  'assets/profiles/perfil-2.jpg',
+  'assets/profiles/perfil-3.jpg',
+  'assets/profiles/perfil-4.jpg',
+  'assets/profiles/perfil-5.jpg',
+  'assets/profiles/perfil-6.jpg'
 ];
 
 const state = {
   apiKey: localStorage.getItem(API_KEY_STORAGE) || '',
   activeProfile: localStorage.getItem(PROFILE_STORAGE) || 'ana',
+  profiles: readJSON(PROFILE_LIST_STORAGE, defaultProfiles),
   filter: 'inicio',
   query: '',
   items: [],
@@ -36,6 +47,9 @@ const elements = {
   detailsContent: document.querySelector('#details-content'),
   profilesDialog: document.querySelector('#profiles-dialog'),
   profilesList: document.querySelector('#profiles-list'),
+  profileForm: document.querySelector('#profile-form'),
+  newProfileName: document.querySelector('#new-profile-name'),
+  avatarChoices: document.querySelector('#avatar-choices'),
   settingsDialog: document.querySelector('#settings-dialog'),
   settingsForm: document.querySelector('#settings-form'),
   tmdbKey: document.querySelector('#tmdb-key'),
@@ -306,16 +320,31 @@ async function openPlayer(item) {
 }
 
 function renderProfiles() {
-  elements.profilesList.innerHTML = profiles.map(profile => {
+  elements.profilesList.innerHTML = state.profiles.map(profile => {
     const count = Object.keys(state.watchlists[profile.id] || {}).length;
-    return `<button class="profile-option ${profile.id === state.activeProfile ? 'active' : ''}" data-action="select-profile" data-profile="${profile.id}"><span class="avatar">${escapeHtml(profile.name[0])}</span><span><strong>${escapeHtml(profile.name)}</strong><small>${count} título(s) na lista</small></span></button>`;
+    const avatar = profile.avatar
+      ? `<span class="avatar"><img src="${escapeHtml(profile.avatar)}" alt="" /></span>`
+      : `<span class="avatar">${escapeHtml(profile.name[0])}</span>`;
+    return `<button class="profile-option ${profile.id === state.activeProfile ? 'active' : ''}" data-action="select-profile" data-profile="${escapeHtml(profile.id)}">${avatar}<span><strong>${escapeHtml(profile.name)}</strong><small>${count} título(s) na lista</small></span></button>`;
   }).join('');
 }
 
+function renderAvatarChoices() {
+  elements.avatarChoices.innerHTML = availableAvatars.map((avatar, index) => `
+    <label class="avatar-choice">
+      <input type="radio" name="avatar" value="${escapeHtml(avatar)}" ${index === 0 ? 'checked' : ''} />
+      <img src="${escapeHtml(avatar)}" alt="Foto de perfil ${index + 1}" />
+    </label>
+  `).join('');
+}
+
 function updateProfileHeader() {
-  const profile = profiles.find(entry => entry.id === state.activeProfile) || profiles[0];
+  const profile = state.profiles.find(entry => entry.id === state.activeProfile) || state.profiles[0];
+  if (!profile) return;
   elements.profileName.textContent = profile.name;
-  elements.profileAvatar.textContent = profile.name[0];
+  elements.profileAvatar.innerHTML = profile.avatar
+    ? `<img src="${escapeHtml(profile.avatar)}" alt="" />`
+    : escapeHtml(profile.name[0]);
 }
 
 function setActiveNav() {
@@ -391,6 +420,7 @@ document.addEventListener('click', event => {
     showToast('Chave do TMDB removida.');
   } else if (action === 'profiles') {
     renderProfiles();
+    renderAvatarChoices();
     elements.profilesDialog.showModal();
   } else if (action === 'select-profile') {
     state.activeProfile = trigger.dataset.profile;
@@ -432,6 +462,19 @@ elements.settingsForm.addEventListener('submit', event => {
   loadCatalog();
 });
 
+elements.profileForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const name = elements.newProfileName.value.trim();
+  if (!name) return;
+  const avatar = elements.profileForm.querySelector('input[name="avatar"]:checked')?.value || availableAvatars[0];
+  state.profiles.push({ id: `perfil-${Date.now()}`, name, avatar });
+  localStorage.setItem(PROFILE_LIST_STORAGE, JSON.stringify(state.profiles));
+  elements.profileForm.reset();
+  renderAvatarChoices();
+  renderProfiles();
+  showToast(`Perfil ${name} criado.`);
+});
+
 elements.search.addEventListener('input', debounce(event => {
   const query = event.target.value.trim();
   state.query = query.length >= 2 ? query : '';
@@ -449,6 +492,14 @@ document.querySelectorAll('dialog').forEach(dialog => {
   });
 });
 
+if (!Array.isArray(state.profiles) || state.profiles.length === 0) {
+  state.profiles = defaultProfiles;
+}
+if (!state.profiles.some(profile => profile.id === state.activeProfile)) {
+  state.activeProfile = state.profiles[0].id;
+  localStorage.setItem(PROFILE_STORAGE, state.activeProfile);
+}
+localStorage.setItem(PROFILE_LIST_STORAGE, JSON.stringify(state.profiles));
 updateProfileHeader();
 setActiveNav();
 if (state.apiKey) loadCatalog();
